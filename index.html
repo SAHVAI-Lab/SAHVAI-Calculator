@@ -887,6 +887,23 @@ label .tes-sub { display:inline; }
   <p style="font-size:0.8rem;opacity:0.85;">Integrated outcome prediction combining eSAH, CHESS, NLR, and SAHV&ndash;DCI risk</p>
 </div>
 
+<!-- AI hemorrhage volumes, sent from the SAHVAI Web or SAHVAI 3D-4D tab (Open in SAHVAI-MM) -->
+<div class="card" id="mm_ai" hidden>
+  <div class="card-title" style="color:var(--mayo-blue);"><span class="num">AI</span> AI hemorrhage volumes <span id="mm_ai_from" style="font-weight:400;font-size:0.75rem;color:var(--muted);"></span></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem;">
+    <div style="background:#fff7e0;border-radius:8px;padding:0.5rem;text-align:center;"><div style="font-size:0.65rem;text-transform:uppercase;color:var(--muted);">SAH (all subarachnoid)</div><div style="font-size:1.1rem;font-weight:700;color:#b77900;" id="mm_ai_sah">&mdash;</div></div>
+    <div style="background:#fde8f0;border-radius:8px;padding:0.5rem;text-align:center;"><div style="font-size:0.65rem;text-transform:uppercase;color:var(--muted);">IPH</div><div style="font-size:1.1rem;font-weight:700;color:#d6246e;" id="mm_ai_iph">&mdash;</div></div>
+    <div style="background:#e3f6fd;border-radius:8px;padding:0.5rem;text-align:center;"><div style="font-size:0.65rem;text-transform:uppercase;color:var(--muted);">IVH</div><div style="font-size:1.1rem;font-weight:700;color:#0e8fbf;" id="mm_ai_ivh">&mdash;</div></div>
+    <div style="background:var(--mayo-light);border-radius:8px;padding:0.5rem;text-align:center;"><div style="font-size:0.65rem;text-transform:uppercase;color:var(--muted);">Total blood</div><div style="font-size:1.1rem;font-weight:700;color:var(--mayo-blue);" id="mm_ai_total">&mdash;</div></div>
+  </div>
+  <div style="margin-top:0.6rem;font-size:0.8rem;display:grid;gap:0.3rem;">
+    <strong style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);">SAHV used for eSAH and the DCI subscore</strong>
+    <label><input type="radio" name="mm_sahv_src" value="ai" onchange="useMMSource()" checked> AI SAH volume (<span id="mm_ai_sah2">&mdash;</span>)</label>
+    <label><input type="radio" name="mm_sahv_src" value="abc2" onchange="useMMSource()"> ABC/2 cisternal SAHV (from the Calculator tab, or typed in the SAHV box below)</label>
+  </div>
+  <p style="font-size:0.7rem;color:var(--muted);margin-top:0.4rem;">The eSAH cut-offs were derived on <strong>cisternal</strong> SAHV (ABC/2 over the five basal cisterns). The AI SAH volume is all subarachnoid blood, so it can be larger; use it as a research comparison. <span id="mm_ai_note"></span></p>
+</div>
+
 <!-- eSAH Score with direct entry -->
 <div class="card">
   <div class="card-title" style="color:var(--mayo-blue);"><span class="num">e</span> eSAH Score &mdash; Mortality &amp; Poor Outcome Prediction</div>
@@ -946,7 +963,7 @@ label .tes-sub { display:inline; }
 <!-- Auto-pulled summary badges -->
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0.5rem;margin-bottom:0.5rem;">
   <div style="background:var(--mayo-light);border-radius:8px;padding:0.5rem;text-align:center;">
-    <div style="font-size:0.65rem;text-transform:uppercase;color:var(--muted);letter-spacing:0.5px;">5-Cistern SAHV</div>
+    <div style="font-size:0.65rem;text-transform:uppercase;color:var(--muted);letter-spacing:0.5px;" id="mm_sahv_label">5-Cistern SAHV</div>
     <div style="font-size:1.1rem;font-weight:700;color:var(--mayo-blue);" id="mm_sahv">0.000 mL</div>
   </div>
   <div style="background:var(--mayo-light);border-radius:8px;padding:0.5rem;text-align:center;">
@@ -1271,12 +1288,13 @@ function syncMMFromTabs() {
   };
   follow(mmAge, calcAge, 'Age');
   follow(mmGcs, calcGcs, 'GCS');
-  follow(mmSahvIn, calcSahv > 0 ? calcSahv.toFixed(3) : '', 'SAHV');
+  if (!mmUsesAI()) follow(mmSahvIn, calcSahv > 0 ? calcSahv.toFixed(3) : '', 'SAHV');
   noteEl.textContent = autoFilled.length > 0 ? '\u2713 From the Calculator tab (updates with it until edited here): ' + autoFilled.join(', ') : '';
 
   // Update summary badges
   const sahvDisplay = parseFloat(mmSahvIn.value) || calcSahv;
   document.getElementById('mm_sahv').textContent = sahvDisplay.toFixed(3) + ' mL';
+  document.getElementById('mm_sahv_label').textContent = mmUsesAI() ? 'AI SAH volume' : '5-Cistern SAHV';
   document.getElementById('mm_age_gcs').textContent = (mmAge.value || calcAge || '\u2014') + ' / ' + (mmGcs.value || calcGcs || '\u2014');
 
   // Graeb
@@ -1399,6 +1417,46 @@ function calcMM() {
   else rec.textContent = 'Enter clinical data to generate multimodal risk profile.';
 }
 
+// ===== SAHVAI-MM: AI volumes from the SAHVAI Web / 3D-4D tabs (hand-off in IndexedDB, sahvai-web/lib/handoff.js) =====
+let mmAI = null;   // { from, label, volumes: {SAH, IPH, IVH, total}, age }
+const MM_IVH_MIN = 0.5;   // mL of AI intraventricular blood that ticks the CHESS IVH item
+function mmUsesAI() { const r = document.querySelector('input[name=mm_sahv_src]:checked'); return !!(mmAI && r && r.value === 'ai'); }
+function useMMSource() {
+  const el = document.getElementById('mm_sahv_input');
+  if (mmUsesAI()) { el.value = mmAI.volumes.SAH.toFixed(2); delete el.dataset.auto; }
+  else { el.value = ''; el.dataset.auto = '1'; }   // back to the Calculator tab's cisternal SAHV (or typed)
+  calcMM();
+}
+async function receiveMM(id) {
+  const H = await import('./sahvai-web/lib/handoff.js');
+  const h = await H.getHandoff(id);
+  if (!h || !h.volumes) return;
+  mmAI = h;
+  const f = x => x < 10 ? x.toFixed(2) : x.toFixed(1), v = h.volumes;
+  document.getElementById('mm_ai').hidden = false;
+  document.getElementById('mm_ai_from').textContent = `from ${h.from || 'SAHVAI Web'}${h.label ? ' · ' + h.label : ''}`;
+  document.getElementById('mm_ai_sah').textContent = f(v.SAH) + ' mL';
+  document.getElementById('mm_ai_sah2').textContent = f(v.SAH) + ' mL';
+  document.getElementById('mm_ai_iph').textContent = f(v.IPH) + ' mL';
+  document.getElementById('mm_ai_ivh').textContent = f(v.IVH) + ' mL';
+  document.getElementById('mm_ai_total').textContent = f(v.total) + ' mL';
+  const notes = [];
+  const age = document.getElementById('mm_age');
+  if (h.age != null && (!age.value || age.dataset.auto === '1')) { age.value = h.age; delete age.dataset.auto; notes.push(`Age ${h.age} is from the DICOM header.`); }
+  if (v.IVH >= MM_IVH_MIN) { document.getElementById('mm_ivh').checked = true; notes.push(`CHESS IVH ticked (AI IVH ${f(v.IVH)} mL).`); }
+  notes.push('Add GCS below.');
+  document.getElementById('mm_ai_note').textContent = notes.join(' ');
+  document.querySelector('input[name=mm_sahv_src][value=ai]').checked = true;
+  const sv = document.getElementById('mm_sahv_input');
+  if (!sv.dataset.aiWatch) { sv.dataset.aiWatch = '1'; sv.addEventListener('input', () => { if (mmUsesAI()) document.querySelector('input[name=mm_sahv_src][value=abc2]').checked = true; }, true); }
+  showTab('mm');
+  useMMSource();
+  document.getElementById('tab-mm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+// opened as …/?handoff=<id>#mm (SAHVAI Web or 3D-4D used on its own page)
+(() => { const u = new URL(location.href), id = u.searchParams.get('handoff'); if (!id) return;
+  u.searchParams.delete('handoff'); history.replaceState(null, '', u.pathname + u.search + u.hash); receiveMM(id); })();
+
 // ===== TABS =====
 function showTab(name) {
   document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
@@ -1440,7 +1498,9 @@ window.addEventListener('message', e => {
 // HEADS-UP hands a scan to a segmentation tab: switch to it and (re)load its page with the hand-off id
 window.addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data || e.data.type !== 'sahvai-open-tab') return;
-  const tab = String(e.data.tab || ''), f = document.querySelector('#tab-' + tab + ' iframe[data-src]');
+  const tab = String(e.data.tab || '');
+  if (tab === 'mm') { receiveMM(e.data.handoff); return; }
+  const f = document.querySelector('#tab-' + tab + ' iframe[data-src]');
   if (!f) return;
   showTab(tab);
   f.src = f.dataset.src + (f.dataset.src.includes('?') ? '&' : '?') + 'handoff=' + encodeURIComponent(e.data.handoff || '');

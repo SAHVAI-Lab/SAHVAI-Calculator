@@ -62,6 +62,14 @@ export function openTarget(key, id) {
   } else location.href = `${t.page}?handoff=${encodeURIComponent(id)}`;
 }
 
+// SAHVAI-MM (risk scores) is a tab of the SAHVAI Calculator itself, not a page in sahvai-web/: hand it a scan's AI volumes
+// (entry: { from, label, volumes: {SAH, IPH, IVH, total}, age }) and open it
+export async function openMM(entry) {
+  const id = await putHandoff(entry);
+  if (window.parent !== window) window.parent.postMessage({ type: 'sahvai-open-tab', tab: 'mm', handoff: id }, location.origin);
+  else location.href = `../?handoff=${encodeURIComponent(id)}#mm`;
+}
+
 // on a receiving page: the hand-off named in the URL, if any (the parameter is removed so a reload does not re-run it)
 export async function receivedHandoff() {
   const u = new URL(location.href), id = u.searchParams.get('handoff');

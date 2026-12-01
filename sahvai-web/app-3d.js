@@ -3,7 +3,8 @@
 // surfaces (lib/mesh.js + three.js), orthogonal reformats and the volume-over-time chart.
 import { filesFromDataTransfer } from './lib/source.js';
 import * as THREE from './vendor/three/three-sahvai.min.js';
-import { mountResearch } from './lib/research.js';
+import { mountResearch, dicomAge } from './lib/research.js';
+import { openMM } from './lib/handoff.js';
 import { niftiGz } from './lib/export.js';
 
 const $ = id => document.getElementById(id);
@@ -207,7 +208,17 @@ function select(i) {
   } else {
     cross.x = clamp(Math.round(cross.mm[0] / g.sp[0]), 0, g.nx - 1); cross.y = clamp(Math.round(cross.mm[1] / g.sp[1]), 0, g.ny - 1); cross.z = clamp(Math.round(cross.mm[2] / g.sp[2]), 0, g.nz - 1);
   }
-  refreshAll(); setupMpr(); show3d(i);
+  refreshAll(); setupMpr(); show3d(i); toMM();
+}
+// SAHVAI-MM: the selected scan's volumes (and the age in its DICOM header) go to the calculator's risk-score tab
+function toMM() {
+  const s = scans[cur]; if (!s || !s.res) return;
+  let box = $('tomm');
+  if (!box) { box = document.createElement('div'); box.id = 'tomm'; box.className = 'note tomm'; $('vols').after(box); }
+  const v = s.res.volumes;
+  box.innerHTML = `<p><b>Risk scores:</b> send the volumes of this scan (SAH ${v.SAH.toFixed(1)} · IPH ${v.IPH.toFixed(1)} · IVH ${v.IVH.toFixed(1)} mL) to SAHVAI-MM for the eSAH score, its DCI subscore, CHESS and NLR (add GCS there).</p><button class="btn small" type="button">Open in SAHVAI-MM →</button>`;
+  box.querySelector('button').onclick = () => openMM({ from: 'SAHVAI 3D-4D', label: s.name, volumes: v, age: dicomAge(s.res.info && s.res.info.research ? s.res.info.research.patient_age : null) })
+    .catch(e => setStage(`Could not open SAHVAI-MM (${e.message}).`, 1));
 }
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 

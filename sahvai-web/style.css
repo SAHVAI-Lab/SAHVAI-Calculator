@@ -100,3 +100,7 @@ footer p { margin: 4px 0; }
 .note.handoff { margin: 0 0 12px; border: 1px solid var(--mayo-blue); background: var(--mayo-light); border-radius: 12px; padding: 10px 14px; font-size: .86rem; }
 .note.handoff h2 { margin: 0 0 4px; }
 .note.handoff p { margin: 0; }
+
+/* hand-off of the volumes to the calculator's SAHVAI-MM tab */
+.tomm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; border-color: var(--mayo-blue); background: var(--mayo-light, #eef3fc); }
+.tomm p { flex: 1 1 320px; }

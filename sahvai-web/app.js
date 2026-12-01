@@ -1,11 +1,11 @@
 import { filesFromDataTransfer } from './lib/source.js';
 import { niftiGz, toInt16 } from './lib/export.js';
-import { receivedHandoff, handoffBanner, handoffFiles } from './lib/handoff.js';
-import { mountResearch, publicInfo } from './lib/research.js';
+import { receivedHandoff, handoffBanner, handoffFiles, openMM } from './lib/handoff.js';
+import { mountResearch, publicInfo, dicomAge } from './lib/research.js';
 
 const $ = id => document.getElementById(id);
 const logEl = $('log'), t0 = performance.now();
-let worker = null, busy = false, runStart = 0, cur = { name: '', frac: 0 }, R = null, z = 0, wasDemo = false;
+let worker = null, busy = false, runStart = 0, cur = { name: '', frac: 0 }, R = null, z = 0, wasDemo = false, scanLabel = '';
 const COLORS = { 1: [255, 176, 0], 2: [255, 45, 120], 3: [30, 200, 255] };
 const NAMES = { 1: 'SAH', 2: 'IPH', 3: 'IVH' };
 
@@ -39,6 +39,7 @@ worker.postMessage({ preload: true, device: device() });
 document.querySelectorAll('input[name=device]').forEach(el => el.addEventListener('change', () => { if (!busy) worker.postMessage({ preload: true, device: device() }); }));
 
 function begin(msg) {
+  scanLabel = msg ? String(msg).replace(/^demo case: /, '') : '';
   busy = true; runStart = performance.now();
   $('drop').classList.add('busy'); $('status').hidden = false; $('results').hidden = true;
   log('---- new scan'); setStage('Starting', 0); if (msg) log(msg);
@@ -106,6 +107,13 @@ function show(r) {
     provenance: { rotation_deg: r.angle, slices_analysed: [r.slices[0] + 1, r.slices[1] + 1], windows: r.windows.map(k => k + 1) },
     labelMap: () => niftiGz(r.labels, g, { datatype: 2, description: 'SAHVAI labels: 1=SAH 2=IPH 3=IVH' }) };
   mountResearch($('results'), () => rx, { label: 'SAHVAI (BrainHemoAI)' });
+  // SAHVAI-MM: these volumes (and the age in the DICOM header) go to the calculator's risk-score tab
+  $('results').querySelectorAll('.tomm').forEach(e => e.remove());
+  const tomm = document.createElement('div'); tomm.className = 'note tomm';
+  tomm.innerHTML = `<p><b>Risk scores:</b> send these volumes to SAHVAI-MM for the eSAH score, its DCI subscore, CHESS and NLR (add GCS there).</p><button class="btn small" type="button">Open in SAHVAI-MM →</button>`;
+  tomm.querySelector('button').onclick = () => openMM({ from: 'SAHVAI Web', label: scanLabel, volumes: v, age: dicomAge(r.info && r.info.research ? r.info.research.patient_age : null) })
+    .catch(e => setStage(`Could not open SAHVAI-MM (${e.message}).`, 1));
+  $('vols').after(tomm);
   const cv = $('view'); cv.width = g.nx; cv.height = g.ny; cv.style.aspectRatio = `${g.nx * g.sp[0]} / ${g.ny * g.sp[1]}`;
   $('slice').max = g.nz - 1;
   let best = Math.floor(g.nz / 2), bv = 0;
