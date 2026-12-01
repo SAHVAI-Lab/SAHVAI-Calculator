@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAHVAI-MM: risk scores from AI hemorrhage volumes, age and GCS</title>
+<meta name="description" content="Step 4 of the SAHVAI end-to-end pipeline: eSAH, DCI subscore, CHESS and NLR from the AI hemorrhage volumes, age and Glasgow Coma Scale.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%23003da5%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%278%27 fill=%27none%27 stroke=%27%23ffb000%27 stroke-width=%274%27/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="e2e-flag">End-to-end pipeline demo (unlisted preview) · open research models · research use only, not a medical device</div>
+<header class="top">
+  <div class="wrap">
+    <h1>SAHVAI-MM <span>risk scores</span></h1>
+    <p>Step 4 of the pipeline: the AI hemorrhage volumes from SAHVAI Web, with age and Glasgow Coma Scale, feed the eSAH score and its DCI subscore; add Hunt &amp; Hess and CT findings for CHESS, and blood counts for the neutrophil-to-lymphocyte ratio. Everything runs on this computer.</p>
+    <nav class="jump" aria-label="SAHVAI Web tools"><a href="headsup.html">1 · HEADS-UP detector</a><a href="index.html">2 · SAHVAI Web</a><a href="3d.html">3 · SAHVAI 3D-4D</a><a href="mm.html" aria-current="page">4 · SAHVAI-MM</a><a href="research.html">Research Dataset</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="notice" aria-label="Before you start">
+    <div class="note warn">
+      <h2>Research use only</h2>
+      <p>Not a medical device and not for clinical decisions. The percentages are observed rates in the published cohorts, not individual predictions.</p>
+    </div>
+    <div class="note">
+      <h2>Which SAH volume?</h2>
+      <p>The eSAH cut-offs were derived on <b>cisternal</b> SAHV (ABC/2 over five basal cisterns). The AI SAH volume is <b>all</b> subarachnoid blood, so it can be larger. Use it as a research comparison, or enter the ABC/2 cisternal SAHV.</p>
+    </div>
+    <div class="note">
+      <h2>From the pipeline</h2>
+      <p>Opened from SAHVAI Web or SAHVAI 3D-4D, this page fills in the AI volumes, and the age from the DICOM header when present. Add GCS (and correct age) below.</p>
+    </div>
+  </section>
+
+  <section class="mm" id="mm">
+    <div class="vols" id="vols"></div>
+
+    <div class="mm-grid">
+      <div class="note mm-card">
+        <h2>eSAH inputs</h2>
+        <div class="mm-row"><label for="age">Age (years)</label><input id="age" type="number" min="0" max="120" placeholder="e.g. 58"></div>
+        <div class="mm-row"><label for="gcs">GCS on admission</label><select id="gcs"><option value="">select…</option></select></div>
+        <div class="mm-row"><label>SAHV used for eSAH</label>
+          <div class="mm-src">
+            <label><input type="radio" name="src" value="ai" checked> AI SAH volume <b id="aiSah">–</b> mL <span class="small">(all subarachnoid blood)</span></label>
+            <label><input type="radio" name="src" value="abc2"> ABC/2 cisternal SAHV <input id="abc2" type="number" min="0" step="0.1" placeholder="mL"> mL</label>
+          </div>
+        </div>
+        <p class="small" id="ageNote"></p>
+      </div>
+
+      <div class="note mm-card">
+        <h2>CHESS (shunt dependency)</h2>
+        <div class="mm-row"><label for="hh">Hunt &amp; Hess grade</label><select id="hh"><option value="1">I</option><option value="2">II</option><option value="3">III</option><option value="4">IV (+1)</option><option value="5">V (+1)</option></select></div>
+        <div class="mm-row"><label for="loc">Aneurysm location</label><select id="loc"><option value="anterior">anterior circulation</option><option value="posterior">posterior circulation (+1)</option></select></div>
+        <label class="mm-chk"><input type="checkbox" id="hydro"> Acute hydrocephalus (+4)</label>
+        <label class="mm-chk"><input type="checkbox" id="ivh"> Intraventricular hemorrhage (+1) <span class="small" id="ivhNote"></span></label>
+        <label class="mm-chk"><input type="checkbox" id="infarct"> Early cerebral infarction (+1)</label>
+      </div>
+
+      <div class="note mm-card">
+        <h2>Neutrophil-to-lymphocyte ratio</h2>
+        <div class="mm-row"><label for="neut">Neutrophils (×10³/µL)</label><input id="neut" type="number" min="0" step="0.1" placeholder="e.g. 8.5"></div>
+        <div class="mm-row"><label for="lymph">Lymphocytes (×10³/µL)</label><input id="lymph" type="number" min="0" step="0.1" placeholder="e.g. 2.1"></div>
+        <p class="small">Cut-off 12.03 for delayed cerebral ischemia (Föttinger/Freeman, JAHA 2024).</p>
+      </div>
+    </div>
+
+    <div class="mm-out" id="out"></div>
+    <p class="mm-actions"><button class="btn ghost small" type="button" id="dl">Download report (JSON)</button></p>
+  </section>
+
+  <section class="note" aria-label="Sources">
+    <h2>Scores and sources</h2>
+    <ul>
+      <li><b>eSAH</b> (0–5): age &gt; 60 = 1; GCS 12–15 = 0, 8–11 = 1, 3–7 = 2; cisternal SAHV &lt; 10 mL = 0, 10–20 mL = 1, &gt; 20 mL = 2. Percentages: observed unfavourable outcome (discharge mRS 4–6) and in-hospital mortality per score in the derivation cohort. Sharma R, …, Freeman WD. <i>Sci Rep</i> 2024;14:30753 (Tables 3–4); external validation de Oliveira Souza NV, …, Freeman WD. <i>Sci Rep</i> 2026;16:4218.</li>
+      <li><b>DCI subscore</b> (0–4) = GCS points + SAHV points; observed DCI per subscore (Sharma et al. 2024, Table 5).</li>
+      <li><b>CHESS</b> (0–8): Hunt &amp; Hess IV–V 1, posterior circulation 1, acute hydrocephalus 4, IVH 1, early infarction 1. Shunt-risk percentages as on the public SAHVAI-MM tab; not yet checked against the source papers.</li>
+      <li><b>NLR</b>: neutrophils ÷ lymphocytes; DCI percentages per band as on the public SAHVAI-MM tab; not yet checked against the source paper.</li>
+      <li><b>Overall</b>: the highest of the four percentages (≥ 50 % high, ≥ 30 % moderate), with the monitoring text of the public SAHVAI-MM tab.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p><b>Research use only. Not a medical device.</b> Nothing is uploaded.</p>
+  <p>Scores as on the public <a href="https://sahvai-lab.github.io/SAHVAI-Calculator/#mm">SAHVAI-MM tab</a> of the SAHVAI Calculator (© Freeman &amp; Föttinger, Mayo Clinic SAHVAI Laboratory). Internal deployment package · SAHVAI Lab.</p>
+</footer>
+<script type="module" src="app-mm.js"></script>
+</body>
+</html>
