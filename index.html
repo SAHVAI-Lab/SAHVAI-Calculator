@@ -238,8 +238,8 @@ label .tes-sub { display:inline; }
     <div><label>Subject ID</label><input type="text" id="patientId" placeholder="—"></div>
     <div><label>Hospital</label><input type="text" id="hospital" placeholder="—"></div>
     <div><label>Date of CT</label><input type="date" id="ctDate"></div>
-    <div><label>Age (years)</label><input type="number" id="patientAge" min="0" max="120" placeholder="—" oninput="calcESAH()"></div>
-    <div><label>GCS on Admission</label><input type="number" id="patientGCS" min="3" max="15" placeholder="3-15" oninput="calcESAH()"></div>
+    <div><label>Age (years)</label><input type="number" id="patientAge" min="0" max="120" placeholder="—" oninput="calc()"></div>
+    <div><label>GCS on Admission</label><input type="number" id="patientGCS" min="3" max="15" placeholder="3-15" oninput="calc()"></div>
     <div><label>Evaluator</label><input type="text" id="evaluator" placeholder="—"></div>
     <div><label>Scan # (serial)</label><input type="number" id="scanNum" min="1" placeholder="1"></div>
   </div>
@@ -506,22 +506,22 @@ label .tes-sub { display:inline; }
     <div class="esah-input">
       <label>Age Category</label>
       <select id="esah_age" onchange="calcESAH()">
-        <option value="0">&le;55 years (0 pts)</option>
-        <option value="1">&gt;55 years (1 pt)</option>
+        <option value="0">&le;60 years (0 pts)</option>
+        <option value="1">&gt;60 years (1 pt)</option>
       </select>
     </div>
     <div class="esah-input">
       <label>GCS Category</label>
       <select id="esah_gcs" onchange="calcESAH()">
-        <option value="0">GCS 13&ndash;15 (0 pts)</option>
-        <option value="1">GCS 8&ndash;12 (1 pt)</option>
+        <option value="0">GCS 12&ndash;15 (0 pts)</option>
+        <option value="1">GCS 8&ndash;11 (1 pt)</option>
         <option value="2">GCS 3&ndash;7 (2 pts)</option>
       </select>
     </div>
     <div class="esah-input">
       <label>SAHV Category</label>
       <select id="esah_sahv" onchange="calcESAH()">
-        <option value="0">SAHV &le;10 mL (0 pts)</option>
+        <option value="0">SAHV &lt;10 mL (0 pts)</option>
         <option value="1">SAHV 10&ndash;20 mL (1 pt)</option>
         <option value="2">SAHV &gt;20 mL (2 pts)</option>
       </select>
@@ -529,7 +529,7 @@ label .tes-sub { display:inline; }
   </div>
   <div class="esah-result">
     <div class="esah-score" id="esahScore">0</div>
-    <div class="esah-interp" id="esahInterp">Low risk — eSAH 0: favorable outcomes expected</div>
+    <div class="esah-interp" id="esahInterp">eSAH 0: unfavourable outcome (discharge mRS 4–6) 7.3% · in-hospital mortality 0% (observed, n = 55; Sharma et al. 2024)</div>
   </div>
   <div style="font-size:0.72rem; opacity:0.7; text-align:center; margin-top:0.75rem;">
     Validated: AUC 0.78 (unfavorable outcome), 0.799 (mortality) across US &amp; Brazil (de Oliveira Souza, Freeman et al., Sci Rep 2025). Each +1 point = OR 2.14 for poor outcome.
@@ -927,11 +927,11 @@ label .tes-sub { display:inline; }
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
       <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:0.5rem;text-align:center;">
         <div style="font-size:1.2rem;font-weight:700;color:#ef4444;" id="mm_mortality">&mdash;</div>
-        <div style="font-size:0.65rem;color:var(--muted);">Mortality Risk</div>
+        <div style="font-size:0.65rem;color:var(--muted);">In-hospital mortality (observed)</div>
       </div>
       <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:0.5rem;text-align:center;">
         <div style="font-size:1.2rem;font-weight:700;color:#f59e0b;" id="mm_poor_outcome">&mdash;</div>
-        <div style="font-size:0.65rem;color:var(--muted);">Poor Outcome (mRS 4&ndash;6)</div>
+        <div style="font-size:0.65rem;color:var(--muted);">Unfavourable outcome (discharge mRS 4&ndash;6)</div>
       </div>
     </div>
   </div>
@@ -939,7 +939,7 @@ label .tes-sub { display:inline; }
 
   <!-- Components breakdown -->
   <div style="margin-top:0.5rem;font-size:0.68rem;color:var(--muted);text-align:center;">
-    <strong>Scoring:</strong> Age &gt;55 (+1 pt) | GCS 8&ndash;12 (+1 pt), 3&ndash;7 (+2 pts) | SAHV 10&ndash;20 mL (+1 pt), &gt;20 mL (+2 pts)
+    <strong>Scoring (Sharma et al. 2024; de Oliveira Souza et al. 2026):</strong> Age &gt;60 (+1 pt) | GCS 8&ndash;11 (+1 pt), 3&ndash;7 (+2 pts) | cisternal SAHV 10&ndash;20 mL (+1 pt), &gt;20 mL (+2 pts). Percentages are the observed rates per score in the derivation cohort (Table 4).
   </div>
 </div>
 
@@ -1021,11 +1021,11 @@ label .tes-sub { display:inline; }
 
   <!-- DCI Risk from SAHV -->
   <div style="margin-top:1rem;border-top:1px solid var(--border);padding-top:0.75rem;">
-    <div style="font-size:0.78rem;font-weight:600;color:var(--text);margin-bottom:0.4rem;">SAHV-Based DCI Risk</div>
+    <div style="font-size:0.78rem;font-weight:600;color:var(--text);margin-bottom:0.4rem;">eSAH DCI subscore (GCS + SAHV points)</div>
     <div style="background:#f1f5f9;border-radius:6px;overflow:hidden;height:10px;margin-bottom:0.3rem;">
       <div id="mm_dci_bar" style="height:100%;width:0%;background:#10b981;transition:width 0.3s;"></div>
     </div>
-    <div id="mm_dci_text" style="font-size:0.72rem;color:var(--muted);text-align:center;">Calculated from Calculator tab SAHV</div>
+    <div id="mm_dci_text" style="font-size:0.72rem;color:var(--muted);text-align:center;">Enter GCS and SAHV</div>
   </div>
 </div>
 </div>
@@ -1057,7 +1057,7 @@ label .tes-sub { display:inline; }
 </div>
 
 <div style="font-size:0.72rem;color:var(--muted);text-align:center;margin-top:0.5rem;">
-  Based on validated scores: eSAH (Sharma/Freeman, Sci Rep 2024), CHESS (Diesing et al.), NLR &amp; SAHV-DCI (F&ouml;ttinger/Freeman, JAHA 2024). For research and clinical decision-support only.
+  Based on validated scores: eSAH and its DCI subscore (Sharma/Freeman, Sci Rep 2024; external validation de Oliveira Souza/Freeman, Sci Rep 2026), CHESS (Diesing et al.), NLR (F&ouml;ttinger/Freeman, JAHA 2024). For research and clinical decision-support only.
 </div>
 
 </div>
@@ -1132,39 +1132,41 @@ function calc() {
   else if(cist5 > 0) { bar.style.width=pct+'%'; bar.style.background='#10b981'; dciText.textContent='Lower risk — SAHV '+cist5.toFixed(1)+' mL'; dciText.style.color='#10b981'; }
   else { bar.style.width='0%'; dciText.textContent='Enter measurements to assess'; dciText.style.color='var(--muted)'; }
 
-  // Auto-update eSAH SAHV selector
-  if(cist5 > 20) document.getElementById('esah_sahv').value='2';
-  else if(cist5 > 10) document.getElementById('esah_sahv').value='1';
-  else document.getElementById('esah_sahv').value='0';
-  calcESAH();
-
-  // Sync age/GCS
+  // Auto-update the eSAH selectors with the published points (Sharma et al. 2024, Table 3), then score
+  document.getElementById('esah_sahv').value = String(ESAH.sahvPts(cist5));
   const age = v('patientAge');
-  if(age > 0) document.getElementById('esah_age').value = age > 55 ? '1' : '0';
+  if(age > 0) document.getElementById('esah_age').value = String(ESAH.agePts(age));
   const gcs = v('patientGCS');
-  if(gcs >= 3) {
-    if(gcs <= 7) document.getElementById('esah_gcs').value='2';
-    else if(gcs <= 12) document.getElementById('esah_gcs').value='1';
-    else document.getElementById('esah_gcs').value='0';
-  }
+  if(gcs >= 3 && gcs <= 15) document.getElementById('esah_gcs').value = String(ESAH.gcsPts(gcs));
+  calcESAH();
 
   // Sync MM tab
   if(typeof calcMM === 'function') calcMM();
 }
 
-// ===== eSAH SCORE =====
+// ===== eSAH SCORE (published definition) =====
+// Points: Sharma R, Mandl D, Föttinger F, ..., Freeman WD. Sci Rep 2024;14:30753, Table 3, and the external validation
+// de Oliveira Souza NV, ..., Freeman WD. Sci Rep 2026;16:4218, Table 1: GCS 12-15 = 0, 8-11 = 1, 3-7 = 2;
+// cisternal SAHV < 10 mL = 0, 10-20 mL = 1, > 20 mL = 2; age <= 60 = 0, > 60 = 1 (total 0-5).
+// Observed outcomes by score: Sharma et al. 2024, Table 4 (unfavourable = discharge mRS 4-6; in-hospital mortality);
+// DCI by DCI subscore (GCS points + SAHV points, 0-4): Table 5.
+const ESAH = {
+  agePts: a => a > 60 ? 1 : 0,
+  gcsPts: g => g <= 7 ? 2 : g <= 11 ? 1 : 0,
+  sahvPts: ml => ml > 20 ? 2 : ml >= 10 ? 1 : 0,
+  n:           [55, 48, 33, 31, 13, 10],
+  unfavorable: [7.3, 25.0, 51.5, 93.5, 92.3, 100.0],
+  mortality:   [0.0, 2.1, 15.2, 35.5, 53.8, 60.0],
+  dciN:        [68, 49, 29, 19, 15],
+  dci:         [7.4, 28.6, 37.9, 57.9, 53.3],
+  text(s) { return `eSAH ${s}: unfavourable outcome (discharge mRS 4–6) ${this.unfavorable[s]}% · in-hospital mortality ${this.mortality[s]}% (observed, n = ${this.n[s]}; Sharma et al. 2024)`; },
+  dciText(d) { return `DCI subscore ${d} (GCS + SAHV points): DCI ${this.dci[d]}% (observed, n = ${this.dciN[d]})`; },
+};
 function calcESAH() {
-  const s = parseInt(document.getElementById('esah_age').value) + parseInt(document.getElementById('esah_gcs').value) + parseInt(document.getElementById('esah_sahv').value);
+  const a = parseInt(document.getElementById('esah_age').value), g = parseInt(document.getElementById('esah_gcs').value), sv = parseInt(document.getElementById('esah_sahv').value);
+  const s = a + g + sv;
   document.getElementById('esahScore').textContent = s;
-  const interps = [
-    'Low risk — favorable outcomes expected',
-    'Mild — monitor closely for DCI',
-    'Moderate — increased risk of poor outcome (OR ~4.6)',
-    'High — significant risk of mortality and poor mRS',
-    'Very High — majority poor outcomes expected',
-    'Critical — highest mortality and morbidity risk'
-  ];
-  document.getElementById('esahInterp').textContent = interps[s] || '';
+  document.getElementById('esahInterp').textContent = ESAH.text(s) + ' · ' + ESAH.dciText(g + sv);
 }
 
 // ===== BRAIN SCORE (Wang X, et al. Stroke 2015;46:376-381; PMID 25503550) =====
@@ -1245,6 +1247,8 @@ function calcGraeb() {
 }
 
 // ===== SAHVAI-MM (MULTIMODAL) =====
+// a user edit to an auto-filled SAHVAI-MM field ends the auto-fill for that field (capture phase: runs before the field's own oninput)
+['input', 'change'].forEach(ev => document.addEventListener(ev, e => { if (e.target && e.target.dataset && e.target.dataset.auto) delete e.target.dataset.auto; }, true));
 function syncMMFromTabs() {
   // Pull 5-cistern SAHV from calculator tab
   const t5 = document.getElementById('total5');
@@ -1254,17 +1258,21 @@ function syncMMFromTabs() {
   const calcAge = document.getElementById('patientAge') ? document.getElementById('patientAge').value : '';
   const calcGcs = document.getElementById('patientGCS') ? document.getElementById('patientGCS').value : '';
 
-  // Auto-fill MM fields if calculator tab has data and MM fields are empty
+  // Auto-fill from the calculator tab. A field filled this way follows the calculator (so a corrected measurement, or a
+  // value typed digit by digit, is not frozen at its first value) until the user edits it here.
   const mmAge = document.getElementById('mm_age');
   const mmGcs = document.getElementById('mm_gcs');
   const mmSahvIn = document.getElementById('mm_sahv_input');
   const noteEl = document.getElementById('mm_autofill_note');
   let autoFilled = [];
-
-  if(calcAge && !mmAge.value) { mmAge.value = calcAge; autoFilled.push('Age'); }
-  if(calcGcs && !mmGcs.value) { mmGcs.value = calcGcs; autoFilled.push('GCS'); }
-  if(calcSahv > 0 && !mmSahvIn.value) { mmSahvIn.value = calcSahv.toFixed(3); autoFilled.push('SAHV'); }
-  noteEl.textContent = autoFilled.length > 0 ? '\u2713 Auto-filled from Calculator tab: ' + autoFilled.join(', ') : '';
+  const follow = (el, val, name) => {
+    if (val === '' || val == null) return;
+    if (!el.value || el.dataset.auto === '1') { el.value = val; el.dataset.auto = '1'; autoFilled.push(name); }
+  };
+  follow(mmAge, calcAge, 'Age');
+  follow(mmGcs, calcGcs, 'GCS');
+  follow(mmSahvIn, calcSahv > 0 ? calcSahv.toFixed(3) : '', 'SAHV');
+  noteEl.textContent = autoFilled.length > 0 ? '\u2713 From the Calculator tab (updates with it until edited here): ' + autoFilled.join(', ') : '';
 
   // Update summary badges
   const sahvDisplay = parseFloat(mmSahvIn.value) || calcSahv;
@@ -1286,59 +1294,48 @@ function calcMM() {
   const mmGcs = parseInt(document.getElementById('mm_gcs').value) || 0;
   const mmSahv = parseFloat(document.getElementById('mm_sahv_input').value) || 0;
 
-  let agePts = mmAge > 55 ? 1 : 0;
-  let gcsPts = 0;
-  if(mmGcs >= 3 && mmGcs <= 7) gcsPts = 2;
-  else if(mmGcs >= 8 && mmGcs <= 12) gcsPts = 1;
-  let sahvPts = 0;
-  if(mmSahv > 20) sahvPts = 2;
-  else if(mmSahv > 10) sahvPts = 1;
+  // published points (ESAH, above)
+  const agePts = mmAge > 0 ? ESAH.agePts(mmAge) : 0;
+  const gcsPts = mmGcs >= 3 ? ESAH.gcsPts(mmGcs) : 0;
+  const sahvPts = ESAH.sahvPts(mmSahv);
 
   const esahScore = agePts + gcsPts + sahvPts;
   const hasInput = mmAge > 0 || mmGcs > 0 || mmSahv > 0;
 
   document.getElementById('mm_esah').innerHTML = esahScore + '<span style="font-size:1rem;color:var(--muted);">/5</span>';
 
-  const mortalityRates = [5, 15, 25, 40, 60, 80];
-  const poorOutcomeRates = [8, 20, 35, 55, 75, 92];
-  const mort = mortalityRates[Math.min(esahScore, 5)];
-  const poor = poorOutcomeRates[Math.min(esahScore, 5)];
+  // observed rates per score (Sharma et al. 2024, Table 4)
+  const mort = ESAH.mortality[esahScore];
+  const poor = ESAH.unfavorable[esahScore];
 
   const mEl = document.getElementById('mm_mortality');
   const pEl = document.getElementById('mm_poor_outcome');
-  mEl.textContent = hasInput ? '~'+mort+'%' : '\u2014';
+  mEl.textContent = hasInput ? mort + '%' : '\u2014';
   mEl.style.color = mort >= 50 ? '#ef4444' : mort >= 25 ? '#f59e0b' : '#10b981';
-  pEl.textContent = hasInput ? '~'+poor+'%' : '\u2014';
+  pEl.textContent = hasInput ? poor + '%' : '\u2014';
   pEl.style.color = poor >= 50 ? '#ef4444' : poor >= 25 ? '#f59e0b' : '#10b981';
 
-  const interps = [
-    'Low risk \u2014 favorable outcomes expected',
-    'Mild \u2014 monitor closely for DCI',
-    'Moderate \u2014 increased risk of poor outcome (OR ~4.6)',
-    'High \u2014 significant risk of mortality and poor mRS',
-    'Very High \u2014 majority poor outcomes expected',
-    'Critical \u2014 highest mortality and morbidity risk'
-  ];
   const interpEl = document.getElementById('mm_esah_interp');
-  interpEl.textContent = hasInput ? 'eSAH ' + esahScore + ': ' + interps[esahScore] : 'Enter Age, GCS, and SAHV to calculate eSAH';
-  interpEl.style.color = esahScore >= 3 ? '#ef4444' : esahScore >= 2 ? '#f59e0b' : '#10b981';
+  interpEl.textContent = hasInput ? ESAH.text(esahScore) : 'Enter Age, GCS, and SAHV to calculate eSAH';
+  interpEl.style.color = poor >= 50 ? '#ef4444' : poor >= 25 ? '#f59e0b' : '#10b981';
 
   // Update summary badge
   const sumMort = document.getElementById('mm_sum_mort');
-  sumMort.textContent = hasInput ? '~'+mort+'%' : '\u2014';
+  sumMort.textContent = hasInput ? mort+'%' : '\u2014';
   sumMort.style.color = mort >= 50 ? '#ef4444' : mort >= 25 ? '#f59e0b' : '#10b981';
 
-  // SAHV-based DCI risk
+  // DCI: eSAH DCI subscore = GCS points + SAHV points (0-4), observed DCI rate (Sharma et al. 2024, Table 5)
   const bar = document.getElementById('mm_dci_bar');
   const dciText = document.getElementById('mm_dci_text');
   let dciPct = 0;
   const sahvForDci = mmSahv || synced.calcSahv;
-  if(sahvForDci >= 20) { dciPct=65; bar.style.background='#ef4444'; }
-  else if(sahvForDci >= 15) { dciPct=50; bar.style.background='#f59e0b'; }
-  else if(sahvForDci >= 10) { dciPct=35; bar.style.background='#f59e0b'; }
-  else if(sahvForDci > 0) { dciPct=15; bar.style.background='#10b981'; }
-  bar.style.width = Math.min(dciPct/70*100,100)+'%';
-  dciText.textContent = sahvForDci > 0 ? 'SAHV ' + sahvForDci.toFixed(1) + ' mL \u2192 ~' + dciPct + '% DCI risk' : 'Enter SAHV above or on Calculator tab';
+  if (mmGcs >= 3 && sahvForDci > 0) {
+    const sub = gcsPts + ESAH.sahvPts(sahvForDci);
+    dciPct = ESAH.dci[sub];
+    bar.style.background = dciPct >= 50 ? '#ef4444' : dciPct >= 25 ? '#f59e0b' : '#10b981';
+    dciText.textContent = ESAH.dciText(sub);
+  } else dciText.textContent = 'Enter GCS and SAHV (here or on the Calculator tab)';
+  bar.style.width = Math.min(dciPct / 60 * 100, 100) + '%';
 
   // CHESS Score
   const hh = parseInt(document.getElementById('mm_hh').value) || 1;
