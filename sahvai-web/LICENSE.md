@@ -4,6 +4,15 @@
 
 SAHVAI Web runs three independently licensed models and links to one open dataset. Each keeps its own licence, summarised below; the non-commercial terms of CLAIM (CC BY-NC 4.0) and of this app's code (CC BY-NC-SA 4.0) mean the page as a whole is for non-commercial research and education.
 
+## SAHVAI-Web and SAHVAI-3D graphical user interfaces: authorship and patent notice
+
+> **SAHVAI-Web & SAHVAI-3D Graphical User Interfaces**
+> Created and designed by W. David Freeman, MD (Director, Subarachnoid Hemorrhage Volumetric Artificial Intelligence [SAHVAI] Lab, Mayo Clinic).
+>
+> **Patent & Intellectual Property Notice:** The underlying methodologies are described in European patent application [EP4716948A1](https://patents.google.com/patent/EP4716948A1/en) ("Subarachnoid hemorrhage detection and risk stratification with machine learning-based analysis of medical images"; international application WO 2024/243364 A1), co-invented by W. David Freeman, MD and Bradley J. Erickson, MD, PhD (Mayo Clinic). Access to this open-source interface does not confer an express or implied license under any patent rights.
+>
+> **Open-Source Attribution & Research Disclaimer:** Third-party open-source libraries, dependencies, and tools integrated into this software are explicitly cited, referenced, and governed by their respective license terms in this LICENSE documentation and in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). Provided strictly for academic and research use only—not intended for clinical diagnosis or patient care.
+
 ## Code in this folder
 
 Parts of this web app are adapted from [radar-web](https://github.com/jarrelscy/radar-web) (`lib/source.js`, `lib/dicom.js`, `lib/nifti.js`, `lib/series.js`, `coi-serviceworker.js` changes, and the structure of `app.js` / `worker.js`), which is released under the [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International licence](https://creativecommons.org/licenses/by-nc-sa/4.0/). As required by that licence, the code in this folder (`sahvai-web/`) is released under **CC BY-NC-SA 4.0** as well. The rest of the SAHVAI Calculator repository is not affected.
